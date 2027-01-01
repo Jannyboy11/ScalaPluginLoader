@@ -403,9 +403,9 @@ public class ScalaPluginDescription {
         if (!permissions.isEmpty()) {
             Map<String, Map<String, Object>> permissionsMap = new HashMap<>();
             Map<String, Permission> knownByName = getPermissions().stream().collect(Collectors.toMap(Permission::getName, Function.identity()));
+            Set<String> declared = new HashSet<>(knownByName.keySet());
             for (Permission permission : getPermissions()) {
-                Map<String, Object> currentPermission = createPermissionMap(knownByName, permission, getPermissionDefault());
-                permissionsMap.put(permission.getName(), currentPermission);
+                addPermissionTo(permissionsMap, declared, knownByName, permission, getPermissionDefault());
             }
             pluginData.put("permissions", permissionsMap);
         }
@@ -421,9 +421,14 @@ public class ScalaPluginDescription {
         }
     }
 
-    //recursively traverses the permissions to create a permission map. The map includes the permission properties (not the permission name)
-    private static Map<String, Object> createPermissionMap(Map<String, Permission> known, Permission permission, PermissionDefault parentDefault) {
+    //adds the permission to the permissions map, as well as its children that aren't declared by the plugin themselves.
+    //children are only referenced by name, because Bukkit registers nested child definitions as separate permissions,
+    //and the server refuses to register the same permission twice.
+    private static void addPermissionTo(Map<String, Map<String, Object>> permissionsMap, Set<String> declared, Map<String, Permission> known, Permission permission, PermissionDefault parentDefault) {
+        if (permissionsMap.containsKey(permission.getName())) return;
+
         Map<String, Object> currentPermission = new HashMap<>();
+        permissionsMap.put(permission.getName(), currentPermission);
 
         permission.getDescription().ifPresent(description -> currentPermission.put("description", description));
         PermissionDefault permissionDefault = permission.getDefault().orElse(parentDefault);
@@ -434,12 +439,12 @@ public class ScalaPluginDescription {
             for (Map.Entry<Permission, Boolean> entry : children.entrySet()) {
                 Permission child = entry.getKey();
                 Boolean enabled = entry.getValue();
-                childrenMap.put(child.getName(), createPermissionMap(known, child, permissionDefault(permissionDefault, !enabled.booleanValue())));
+                childrenMap.put(child.getName(), enabled);
+                if (!declared.contains(child.getName()))
+                    addPermissionTo(permissionsMap, declared, known, child, permissionDefault(permissionDefault, !enabled.booleanValue()));
             }
             currentPermission.put("children", childrenMap);
         }
-
-        return currentPermission;
     }
 
     private static PermissionDefault permissionDefault(PermissionDefault permissionDefault, boolean inverse) {
