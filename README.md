@@ -160,7 +160,7 @@ Available on [SpigotMC](https://www.spigotmc.org/resources/scalaloader.59568/).
 ### Javadocs?
 Available on [GitHub Pages](https://jannyboy11.github.io/ScalaPluginLoader/javadoc).
 
-## Dependency Information [![Build Status](https://ci.codemc.io/buildStatus/icon?job=Jannyboy11%2FScalaPluginLoader)](https://ci.codemc.io/job/Jannyboy11/job/ScalaPluginLoader/)
+## Dependency Information
 ##### SBT
 ```scala
 resolvers += "jannyboy11-minecraft-repo" at "https://repo.repsy.io/mvn/jannyboy11/minecraft"

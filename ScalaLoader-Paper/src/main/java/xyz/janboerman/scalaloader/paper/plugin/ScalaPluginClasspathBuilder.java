@@ -19,7 +19,7 @@ import java.util.logging.Logger;
 public class ScalaPluginClasspathBuilder implements PluginClasspathBuilder {
 
     private final List<ClassPathLibrary> libraries = new ArrayList<>();
-    private final List<Path> pluginClasspath = new ArrayList<>();
+    private final List<Path> pluginClasspath = new ArrayList<>(0);
     private final ScalaPluginProviderContext context;
 
     public ScalaPluginClasspathBuilder(ScalaPluginProviderContext context) {
