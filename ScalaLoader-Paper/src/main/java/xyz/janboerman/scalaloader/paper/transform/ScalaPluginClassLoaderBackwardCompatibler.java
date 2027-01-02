@@ -21,9 +21,11 @@ import static org.objectweb.asm.Opcodes.POP;
  * <p>
  * It removes the {@code List<Path>} argument for the super constructor call, in case this parameter is absent..
  * This parameter was introduced in Paper version 26.4.1.
- * @implNote unlike other bytecode transformers in ScalaLoader, this one is registered through Paper's bytecode modifier service
+ *
+ * @implNote This one is registered through Paper's bytecode modifier service
  * (thank god this existed already since the beginning of the paper-plugins update).
  */
+// TODO: update javadocs, because we are going to use the Bootstrap instead.
 public class ScalaPluginClassLoaderBackwardCompatibler extends ClassVisitor {
 
     private static final Class[] OLD_CONSTRUCTOR_PARAMETERS = new Class[] {

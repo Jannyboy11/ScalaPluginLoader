@@ -11,9 +11,15 @@ import xyz.janboerman.scalaloader.paper.transform.ScalaPluginClassLoaderBackward
 /**
  * Service used by Paper's PaperSimplePluginClassLoader, registered through Java's ServiceLoader API.
  */
+@Deprecated(forRemoval = true) // TODO it seems this isn't loaded. Use bootstrap instead!
 public final class ScalaLoaderClassloaderBytecodeModifier implements ClassloaderBytecodeModifier {
 
     private static final ClassloaderBytecodeModifier FALLBACK_MODIFIER = new PaperClassloaderBytecodeModifier();
+
+    // TODO: remove debugging.
+    {
+        if (true) throw new RuntimeException("DEBUG!!!");
+    }
 
     @Override
     public byte[] modify(PluginMeta pluginMeta, byte[] bytes) {
