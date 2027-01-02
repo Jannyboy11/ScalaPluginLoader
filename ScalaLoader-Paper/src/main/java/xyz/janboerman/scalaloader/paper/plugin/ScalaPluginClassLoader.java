@@ -82,8 +82,9 @@ public class ScalaPluginClassLoader extends PaperPluginClassLoader implements IS
                                   ScalaPluginLoader pluginLoader,
                                   Map<String, Object> pluginYaml,
                                   TransformerRegistry transformerRegistry,
-                                  Path dataDirectory) throws IOException {
-        super(logger, pluginJarFile.toPath(), Compat.jarFile(pluginJarFile), configuration, parent, libraryLoader);
+                                  Path dataDirectory,
+                                  List<Path> pluginClasspath) throws IOException {
+        super(logger, pluginJarFile.toPath(), Compat.jarFile(pluginJarFile), configuration, parent, libraryLoader, pluginClasspath);
         //super call already sets ClassLoaderGroup
 
         this.pluginJarFile = pluginJarFile;
@@ -190,7 +191,8 @@ public class ScalaPluginClassLoader extends PaperPluginClassLoader implements IS
         String path = name.replace('.', '/').concat(".class");
         JarEntry entry = this.jar.getJarEntry(path);
         if (entry == null) {
-            throw new ClassNotFoundException(name);
+            // Not in the plugin jar, look through the rest of the plugin classpath.
+            return super.findClass(name);
         }
 
         byte[] classBytes;
