@@ -4,6 +4,7 @@ import io.papermc.paper.plugin.loader.PluginClasspathBuilder;
 import io.papermc.paper.plugin.loader.library.ClassPathLibrary;
 import io.papermc.paper.plugin.loader.library.PaperLibraryStore;
 import xyz.janboerman.scalaloader.bytecode.TransformerRegistry;
+import xyz.janboerman.scalaloader.compat.Compat;
 import xyz.janboerman.scalaloader.dependency.LibraryClassLoader;
 
 import java.io.File;
@@ -54,7 +55,7 @@ public class ScalaPluginClasspathBuilder implements PluginClasspathBuilder {
         LibraryClassLoader libraryClassLoader = new LibraryClassLoader(libraryFiles, parent, logger, null/*initialised via libraryClassLoader.setPlugin(pluginClassLoader)*/, transformerRegistry);
 
         //create plugin classloader
-        ScalaPluginClassLoader pluginClassLoader = new ScalaPluginClassLoader(logger, pluginJarFile, context.getConfiguration(), parent, libraryClassLoader, pluginLoader, pluginYaml, transformerRegistry, context.getDataDirectory(), List.copyOf(pluginClasspath));
+        ScalaPluginClassLoader pluginClassLoader = new ScalaPluginClassLoader(logger, pluginJarFile, context.getConfiguration(), parent, libraryClassLoader, pluginLoader, pluginYaml, transformerRegistry, context.getDataDirectory(), Compat.listCopy(pluginClasspath));
         libraryClassLoader.setPlugin(pluginClassLoader); //important!!
         return pluginClassLoader;
     }
