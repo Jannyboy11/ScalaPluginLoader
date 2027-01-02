@@ -25,7 +25,6 @@ import xyz.janboerman.scalaloader.event.EventBus;
 import xyz.janboerman.scalaloader.event.plugin.ScalaPluginEnableEvent;
 import xyz.janboerman.scalaloader.paper.commands.ClassMembersCommand;
 import xyz.janboerman.scalaloader.paper.plugin.ScalaPluginBootstrapContext;
-import xyz.janboerman.scalaloader.paper.transform.ScalaPluginClassLoaderBackwardCompatibler;
 import xyz.janboerman.scalaloader.plugin.PluginScalaVersion;
 import xyz.janboerman.scalaloader.plugin.ScalaCompatMap;
 import xyz.janboerman.scalaloader.plugin.ScalaPluginDescription;
@@ -93,10 +92,10 @@ import java.util.stream.Collectors;
 public final class ScalaLoader extends JavaPlugin implements IScalaLoader, Listener {
 
     static {
-        Migration.addMigrator(PaperPluginTransformer::new);
-        //TODO Paper's ClassloaderBytecodeModifier api does not give us the ability to transform bytecode of JavaPlugins,
-        //TODO because it finds only service providers which are present on its own classpath.
-        //TODO Thus we cannot modify the bytecode of (other) JavaPlugins that are not ScalaPlugins.
+        Migration.addMigrator(PaperPluginTransformer::new); //TODO should this stay here, or be part of the ScalaLoaderBootstrap?
+        //Paper's ClassloaderBytecodeModifier api does not give us the ability to transform bytecode of JavaPlugins,
+        //because it finds only service providers which are present on its own classpath.
+        //Thus we cannot modify the bytecode of (other) JavaPlugins that are not ScalaPlugins.
     }
 
     private EventBus eventBus;
