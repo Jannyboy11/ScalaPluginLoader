@@ -105,6 +105,8 @@ public class ScalaPluginClassLoaderBackwardCompatibler extends ClassVisitor {
      * Defines the transformed ScalaPluginClassLoader class if the server still has the old PaperPluginClassLoader constructor.
      * This must be called before ScalaPluginClassLoader is loaded, so don't refer to that class here.
      */
+    // Note: this is a hack, which prevents us from having to define separate maven modules with different implementations of the ScalaPluginClassLoader,
+    // because they would have different super constructor calls.
     public static void defineScalaPluginClassLoader() {
         if (!NEEDS_BACKWARDS_MIGRATION) return;
 
