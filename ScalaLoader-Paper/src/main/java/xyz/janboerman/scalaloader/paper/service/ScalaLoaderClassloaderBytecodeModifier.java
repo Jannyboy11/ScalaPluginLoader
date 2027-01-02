@@ -23,6 +23,9 @@ public final class ScalaLoaderClassloaderBytecodeModifier implements Classloader
         // Apply Paper's own bytecode modifications.
         bytes = FALLBACK_MODIFIER.modify(pluginMeta, bytes);
 
+        // Note that if other plugins registered a bytecode modifier, they won't be used here.
+        // That is fine - we don't need other plugins to mess with our bytecode.
+
         return bytes;
     }
 
