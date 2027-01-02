@@ -70,7 +70,7 @@ public class DescriptionClassLoader extends URLClassLoader implements Configured
                 //transform the bytecode
                 //1. Bukkit's own migrations
                 try {
-                    String pluginName = plugin != null ? plugin.getName() : "Owning plugin of class " + className;
+                    String pluginName = plugin != null && plugin.getPluginMeta() != null ? plugin.getName() : "Owning plugin of class " + className;
                     byteCode = Platform.CRAFTBUKKIT.transformNative(Bukkit.getServer(), byteCode, pluginName, apiVersion.getVersionString()); //we can assume Platform.CRAFTBUKKIT because we are running on Paper (which is a fork of CraftBukkit).
                 } catch (Throwable e) {
                     Bukkit.getLogger().log(Level.SEVERE, "Server could not transform bytecode for class: " + className + ". This is a bug in " + Bukkit.getUnsafe().getClass().getName() + "#processClass", e);

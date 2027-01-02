@@ -3,8 +3,8 @@ package xyz.janboerman.scalaloader.paper;
 import io.papermc.paper.plugin.bootstrap.BootstrapContext;
 import io.papermc.paper.plugin.bootstrap.PluginBootstrap;
 import io.papermc.paper.plugin.bootstrap.PluginProviderContext;
-import io.papermc.paper.plugin.entrypoint.classloader.PaperSimplePluginClassLoader;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
+import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 import xyz.janboerman.scalaloader.compat.Compat;
 import xyz.janboerman.scalaloader.paper.logging.ComponentLoggerWrapper;
@@ -14,6 +14,7 @@ import xyz.janboerman.scalaloader.paper.plugin.ScalaPluginMeta;
 import xyz.janboerman.scalaloader.paper.plugin.description.DescriptionPlugin;
 import xyz.janboerman.scalaloader.paper.plugin.description.ScalaDependency;
 import xyz.janboerman.scalaloader.paper.transform.MainClassCallerMigrator;
+import xyz.janboerman.scalaloader.paper.transform.ScalaPluginClassLoaderBackwardCompatibler;
 import xyz.janboerman.scalaloader.plugin.ScalaCompatMap;
 import xyz.janboerman.scalaloader.plugin.ScalaPluginDescription;
 import xyz.janboerman.scalaloader.plugin.ScalaPluginLoaderException;
@@ -27,8 +28,18 @@ import java.util.logging.Logger;
 
 public class ScalaLoaderBootstrap implements PluginBootstrap {
 
+    @Override
+    public JavaPlugin createPlugin(PluginProviderContext providerContext) {
+        ScalaPluginClassLoaderBackwardCompatibler.defineScalaPluginClassLoader();
+        return PluginBootstrap.super.createPlugin(providerContext);
+    }
+
+    //TODO remove these, replace by real implementations:
+    public void bootstrap(PluginProviderContext context) {}
+    public void bootstrap(BootstrapContext context) {}
+
     /*@Override*/
-    public void bootstrap(@NotNull PluginProviderContext context) {
+    public void bootstrap_not_yet_used(@NotNull PluginProviderContext context) {
         //context provides access to:
         //  - configuration     (PaperPluginMeta)
         //  - logger            (ComponentLogger)
@@ -125,15 +136,11 @@ public class ScalaLoaderBootstrap implements PluginBootstrap {
     }
 
 
-
-
-
-
     //
 
-    @Override
-    public void bootstrap(@NotNull BootstrapContext context) {
-        bootstrap((PluginProviderContext) context);
+//    @Override
+    public void bootstrap_not_yet_used(@NotNull BootstrapContext context) {
+        bootstrap_not_yet_used((PluginProviderContext) context);
     }
 
     // TODO also override createPlugin so that we can dependency-inject the scalaplugins directory (and libraries directory?) as constructor arguments.

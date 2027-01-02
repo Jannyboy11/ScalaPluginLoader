@@ -32,7 +32,7 @@ import java.util.logging.Level;
  */
 public class ScalaPluginLoader implements PluginLoader, IScalaPluginLoader {
 
-    private static final RemoteRepository MAVEN_CENTRAL = new RemoteRepository.Builder("central", "default", "https://repo.maven.apache.org/maven2").build();
+    private static final RemoteRepository MAVEN_CENTRAL = new RemoteRepository.Builder("central", "default", mavenCentralUrl()).build();
     private static final RemoteRepository CODE_MC = new RemoteRepository.Builder("CodeMC", "default", "https://repo.codemc.org/repository/maven-public/").build();
 
     @Override
@@ -155,4 +155,11 @@ public class ScalaPluginLoader implements PluginLoader, IScalaPluginLoader {
         return jarFiles;
     }
 
+    private static String mavenCentralUrl() {
+        try {
+            return MavenLibraryResolver.MAVEN_CENTRAL_DEFAULT_MIRROR;
+        } catch (NoSuchFieldError oldServer) {
+            return "https://repo.maven.apache.org/maven2";
+        }
+    }
 }
