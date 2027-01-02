@@ -24,7 +24,7 @@ public class ResetScalaUrlsCommand extends Command implements PluginIdentifiable
                     If 'all' is provided as a scala version, this command resets the URLs of all the built-in scala versions.
                     """;
     private static final String permission = "scalaloader.resetscalaurls";
-    //no alises
+    //no aliases
 
     private final ScalaLoader plugin;
     private final TabExecutor executor;
