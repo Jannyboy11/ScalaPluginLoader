@@ -14,7 +14,7 @@
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
         <minecraft.version>26.4.1</minecraft.version>
-        <paper.version>${minecraft.version}.build.98-beta</paper.version>
+        <paper.version>${minecraft.version}.build.100-beta</paper.version>
     </properties>
 
     <modules>
