@@ -28,7 +28,6 @@ import java.util.logging.Logger;
 
 public class ScalaLoaderBootstrap implements PluginBootstrap {
 
-    // TODO currently not necessary, since the bytecode transformer is already registered by ScalaLoader#<clinit>.
     @Override
     public JavaPlugin createPlugin(PluginProviderContext providerContext) {
         ScalaPluginClassLoaderBackwardCompatibler.defineScalaPluginClassLoader();

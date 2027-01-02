@@ -93,7 +93,6 @@ import java.util.stream.Collectors;
 public final class ScalaLoader extends JavaPlugin implements IScalaLoader, Listener {
 
     static {
-        ScalaPluginClassLoaderBackwardCompatibler.defineScalaPluginClassLoader();
         Migration.addMigrator(PaperPluginTransformer::new);
         //TODO Paper's ClassloaderBytecodeModifier api does not give us the ability to transform bytecode of JavaPlugins,
         //TODO because it finds only service providers which are present on its own classpath.
