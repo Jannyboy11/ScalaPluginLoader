@@ -3,8 +3,6 @@ package xyz.janboerman.scalaloader.paper;
 import io.papermc.paper.plugin.bootstrap.BootstrapContext;
 import io.papermc.paper.plugin.bootstrap.PluginBootstrap;
 import io.papermc.paper.plugin.bootstrap.PluginProviderContext;
-import io.papermc.paper.plugin.entrypoint.classloader.PaperSimplePluginClassLoader;
-import io.papermc.paper.plugin.provider.util.ProviderUtil;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
@@ -16,6 +14,7 @@ import xyz.janboerman.scalaloader.paper.plugin.ScalaPluginMeta;
 import xyz.janboerman.scalaloader.paper.plugin.description.DescriptionPlugin;
 import xyz.janboerman.scalaloader.paper.plugin.description.ScalaDependency;
 import xyz.janboerman.scalaloader.paper.transform.MainClassCallerMigrator;
+import xyz.janboerman.scalaloader.paper.transform.ScalaPluginClassLoaderBackwardCompatibler;
 import xyz.janboerman.scalaloader.plugin.ScalaCompatMap;
 import xyz.janboerman.scalaloader.plugin.ScalaPluginDescription;
 import xyz.janboerman.scalaloader.plugin.ScalaPluginLoaderException;
@@ -29,9 +28,11 @@ import java.util.logging.Logger;
 
 public class ScalaLoaderBootstrap implements PluginBootstrap {
 
+    // TODO currently not necessary, since the bytecode transformer is already registered by ScalaLoader#<clinit>.
     @Override
     public JavaPlugin createPlugin(PluginProviderContext providerContext) {
-        return ProviderUtil.loadClass(providerContext.getConfiguration().getMainClass(), JavaPlugin.class, )
+        ScalaPluginClassLoaderBackwardCompatibler.defineScalaPluginClassLoader();
+        return PluginBootstrap.super.createPlugin(providerContext);
     }
 
     //TODO remove these, replace by real implementations:
@@ -134,10 +135,6 @@ public class ScalaLoaderBootstrap implements PluginBootstrap {
             // TODO either Paper itself must continue the loading of ScalaPlugins, or ScalaLoader itself must do it.
         }
     }
-
-
-
-
 
 
     //

@@ -84,6 +84,7 @@ public class ScalaPluginClassLoader extends PaperPluginClassLoader implements IS
                                   TransformerRegistry transformerRegistry,
                                   Path dataDirectory,
                                   List<Path> pluginClasspath) throws IOException {
+        //note: pluginClassPath argument may be removed by ScalaPluginClassLoaderBackwardCompatibler.
         super(logger, pluginJarFile.toPath(), Compat.jarFile(pluginJarFile), configuration, parent, libraryLoader, pluginClasspath);
         //super call already sets ClassLoaderGroup
 

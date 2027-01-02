@@ -25,6 +25,7 @@ import xyz.janboerman.scalaloader.event.EventBus;
 import xyz.janboerman.scalaloader.event.plugin.ScalaPluginEnableEvent;
 import xyz.janboerman.scalaloader.paper.commands.ClassMembersCommand;
 import xyz.janboerman.scalaloader.paper.plugin.ScalaPluginBootstrapContext;
+import xyz.janboerman.scalaloader.paper.transform.ScalaPluginClassLoaderBackwardCompatibler;
 import xyz.janboerman.scalaloader.plugin.PluginScalaVersion;
 import xyz.janboerman.scalaloader.plugin.ScalaCompatMap;
 import xyz.janboerman.scalaloader.plugin.ScalaPluginDescription;
@@ -88,14 +89,15 @@ import java.util.stream.Collectors;
  */
 // TODO should ScalaLoader have a custom bootstrapper? probably yes, since we can use it to delegate plugin lifecyle events to scala plugins. Is that the only way to do it?
 // TODO probably, we want to instantiate ScalaPlugin bootstrappers in our own boostrap phase.
+// TODO see ScalaLoaderBootstrap for an initial implementation.
 public final class ScalaLoader extends JavaPlugin implements IScalaLoader, Listener {
 
     static {
+        ScalaPluginClassLoaderBackwardCompatibler.defineScalaPluginClassLoader();
         Migration.addMigrator(PaperPluginTransformer::new);
-        //TODO Paper's ClassloaderBytecodeModifier api gives us the ability to transform bytecode of JavaPlugins.
-        //TODO should I make use of this? Are there any ScalaLoader apis that I broke that can be called by JavaPlugins?
-        //TODO the only things that comes to mind right now are ScalaPluginLoader.openUpToJavaPlugin(ScalaPlugin, JavaPlugin) and ScalaPluginEnableEvent/ScalaPluginDisableEvent.getPlugin()
-        //TODO the replacement would be to make the ScalaPlugin's classloader accessible to the JavaPlugin's classloader (perhaps through ClassLoader groups).
+        //TODO Paper's ClassloaderBytecodeModifier api does not give us the ability to transform bytecode of JavaPlugins,
+        //TODO because it finds only service providers which are present on its own classpath.
+        //TODO Thus we cannot modify the bytecode of (other) JavaPlugins that are not ScalaPlugins.
     }
 
     private EventBus eventBus;

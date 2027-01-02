@@ -2,11 +2,14 @@ package xyz.janboerman.scalaloader.paper.transform;
 
 import io.papermc.paper.plugin.entrypoint.classloader.PaperPluginClassLoader;
 import io.papermc.paper.plugin.provider.configuration.PaperPluginMeta;
-import org.objectweb.asm.ClassVisitor;
-import org.objectweb.asm.MethodVisitor;
-import org.objectweb.asm.Type;
+import org.objectweb.asm.*;
 import xyz.janboerman.scalaloader.bytecode.AsmConstants;
+import xyz.janboerman.scalaloader.paper.plugin.ScalaPluginClasspathBuilder;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.lang.invoke.MethodHandles;
 import java.net.URLClassLoader;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -17,15 +20,14 @@ import java.util.logging.Logger;
 import static org.objectweb.asm.Opcodes.POP;
 
 /**
- * Bytecode transformer which transforms ScalaLoader's own Paper-based ScalaPluginClassLoader.
+ * Bytecode transformer which transforms ScalaLoader's own Paper-based {@linkplain xyz.janboerman.scalaloader.paper.plugin.ScalaPluginClassLoader}.
  * <p>
- * It removes the {@code List<Path>} argument for the super constructor call, in case this parameter is absent..
+ * It removes the {@code List<Path>} argument for the super constructor call, in case this parameter is absent.<br>
  * This parameter was introduced in Paper version 26.4.1.
  *
- * @implNote This one is registered through Paper's bytecode modifier service
- * (thank god this existed already since the beginning of the paper-plugins update).
+ * @implNote Not part of normal ScalaPlugin loading, but instead it is used by our {@linkplain xyz.janboerman.scalaloader.paper.ScalaLoaderBootstrap},
+ * before any other classes are loaded.
  */
-// TODO: update javadocs, because we are going to use the Bootstrap instead.
 public class ScalaPluginClassLoaderBackwardCompatibler extends ClassVisitor {
 
     private static final Class[] OLD_CONSTRUCTOR_PARAMETERS = new Class[] {
@@ -99,4 +101,27 @@ public class ScalaPluginClassLoaderBackwardCompatibler extends ClassVisitor {
         }
     }
 
+    /**
+     * Defines the transformed ScalaPluginClassLoader class if the server still has the old PaperPluginClassLoader constructor.
+     * This must be called before ScalaPluginClassLoader is loaded, so don't refer to that class here.
+     */
+    public static void defineScalaPluginClassLoader() {
+        if (!NEEDS_BACKWARDS_MIGRATION) return;
+
+        // Any other class from the same package will do.
+        // The only requirement is that it is a class that is itself not transformed by this bytecode transformer.
+        Class<?> neighbour = ScalaPluginClasspathBuilder.class;
+        try (InputStream inputStream = neighbour.getResourceAsStream("ScalaPluginClassLoader.class")) {
+            if (inputStream == null)
+                throw new IllegalStateException("Could not find the class file of ScalaPluginClassLoader");
+
+            ClassWriter classWriter = new ClassWriter(0);
+            new ClassReader(inputStream.readAllBytes()).accept(new ScalaPluginClassLoaderBackwardCompatibler(classWriter), 0);
+            MethodHandles.privateLookupIn(neighbour, MethodHandles.lookup()).defineClass(classWriter.toByteArray());
+        } catch (IOException e) {
+            throw new UncheckedIOException("Could not read the class file of ScalaPluginClassLoader", e);
+        } catch (IllegalAccessException e) {
+            throw new IllegalStateException("Could not define ScalaPluginClassLoader", e);
+        }
+    }
 }
